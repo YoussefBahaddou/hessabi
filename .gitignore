@@ -1,0 +1,40 @@
+# Private, local-only (decision D2): never commit
+/TASKS/
+/Cahier des Charges*
+
+# Dependencies and build output
+node_modules/
+.pnpm-store/
+.turbo/
+.next/
+out/
+dist/
+build/
+coverage/
+**/src/generated/
+*.tsbuildinfo
+next-env.d.ts
+
+# Test artifacts
+playwright-report/
+test-results/
+blob-report/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+.vercel/
+*.pem
+
+# Personal AI-assistant settings (local permissions and notes)
+.claude/settings.local.json
+CLAUDE.local.md
+
+# OS and editors
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json
