@@ -2,8 +2,8 @@
 
 This folder records every structural decision about Hessabi, one decision per file. [ADR-0001](0001-record-architecture-decisions.md) describes the process, and new records start from [template.md](template.md).
 
-| Number | Title | Status | Date |
-| --- | --- | --- | --- |
-| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted | 2026-12-01 |
+| Number                                              | Title                               | Status   | Date       |
+| --------------------------------------------------- | ----------------------------------- | -------- | ---------- |
+| [0001](0001-record-architecture-decisions.md)       | Record architecture decisions       | Accepted | 2026-12-01 |
 | [0002](0002-typescript-stack-on-vercel-and-neon.md) | TypeScript stack on Vercel and Neon | Accepted | 2026-12-01 |
-| [0003](0003-monorepo-and-toolchain.md) | Monorepo and toolchain pins | Accepted | 2026-12-01 |
+| [0003](0003-monorepo-and-toolchain.md)              | Monorepo and toolchain pins         | Accepted | 2026-12-01 |

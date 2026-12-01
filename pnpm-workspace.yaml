@@ -1,13 +1,13 @@
 packages:
-  - "apps/*"
-  - "packages/*"
-  - "tools/*"
+  - 'apps/*'
+  - 'packages/*'
+  - 'tools/*'
 
 # Supply-chain hardening, see docs/adr/0003-monorepo-and-toolchain.md.
 # pnpm 11 reads only auth and registry settings from .npmrc: every other setting lives here.
-minimumReleaseAge: 10080        # 7 days, in minutes (pnpm 11 default: 1440)
-minimumReleaseAgeStrict: true   # fail (CI) or ask (terminal) instead of installing a younger version
-strictDepBuilds: true           # pnpm 11 default, made explicit: unapproved build scripts fail the install
-allowBuilds: {}                 # approve each dependency build script explicitly (name: true/false)
-saveExact: true                 # write exact versions to package.json
-engineStrict: true              # refuse dependencies that exclude the running Node version
+minimumReleaseAge: 10080 # 7 days, in minutes (pnpm 11 default: 1440)
+minimumReleaseAgeStrict: true # fail (CI) or ask (terminal) instead of installing a younger version
+strictDepBuilds: true # pnpm 11 default, made explicit: unapproved build scripts fail the install
+allowBuilds: {} # approve each dependency build script explicitly (name: true/false)
+saveExact: true # write exact versions to package.json
+engineStrict: true # refuse dependencies that exclude the running Node version

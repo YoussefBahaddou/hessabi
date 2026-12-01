@@ -35,14 +35,14 @@
 
 ### Task graph (`turbo.json`)
 
-| Task | `dependsOn` | Cached outputs | Cache |
-| --- | --- | --- | --- |
-| `build` | `^build` | `.next/**` (except `.next/cache/**`), `dist/**`, `src/generated/**` | yes |
-| `typecheck` | `^build` | none (logs only) | yes |
-| `lint` | `^build` | none (logs only) | yes |
-| `test` | `^build` | `coverage/**` | yes |
-| `test:e2e` | `build` | none | no |
-| `dev` | `^build` | none | no (`persistent`) |
+| Task        | `dependsOn` | Cached outputs                                                      | Cache             |
+| ----------- | ----------- | ------------------------------------------------------------------- | ----------------- |
+| `build`     | `^build`    | `.next/**` (except `.next/cache/**`), `dist/**`, `src/generated/**` | yes               |
+| `typecheck` | `^build`    | none (logs only)                                                    | yes               |
+| `lint`      | `^build`    | none (logs only)                                                    | yes               |
+| `test`      | `^build`    | `coverage/**`                                                       | yes               |
+| `test:e2e`  | `build`     | none                                                                | no                |
+| `dev`       | `^build`    | none                                                                | no (`persistent`) |
 
 - `^build` first builds a package's dependencies. In practice that means `prisma generate` in `@hessabi/db`, so type checking, linting, tests and the dev server always see a generated Prisma client. Giving `dev` this dependency too is a deliberate addition to the initial plan.
 - **Strict environment mode is stated explicitly** (`"envMode": "strict"`, the Turborepo 2 default). Every variable a task reads must be declared in `turbo.json` (`env`, `globalEnv` or `passThroughEnv`) (audit F-29).
@@ -52,14 +52,14 @@
 
 ### Toolchain pins
 
-| Tool | Pin | Where | Reason |
-| --- | --- | --- | --- |
-| Node.js | `26.13.1` | `.node-version` (local check, CI `setup-node`); `engines.node: "26.x"` | Active LTS (released 2026-11-10) and Vercel's default runtime for new projects since 2026-10-29. `engines` names the major line, not an open range such as `>=20`, which Vercel would move to the next major automatically. |
-| pnpm | `11.29.0` | `packageManager` | Node 26 has no Corepack (audit F-31): pnpm is installed with `npm install --global pnpm@11.29.0`, and with `pnpm/action-setup` in CI. Not pnpm 12: it is a Rust rewrite (12.0 on 2026-08-26) and was not yet on winget, Scoop or Chocolatey at planning time. Its lockfile and settings are compatible with pnpm 11, so a later upgrade is a small change with its own ADR. |
-| Turborepo | `2.11.13` | root `devDependencies`, exact | The newest 2.11.x at least 7 days old at install time (published 2026-11-18). |
-| TypeScript | `6.0.3` | installed in the TypeScript presets task | Not 7.x until typescript-eslint supports it (audit F-05). |
-| ESLint | `9.39.5` (and `@eslint/js` `9.39.5`) | installed in the ESLint presets task | Not 10.x until the plugins used by eslint-config-next support it (audit F-06). |
-| Prisma (`prisma`, `@prisma/client`, driver adapter) | `7.10.1` exactly | installed in the database task | `prisma@latest` is an 8.0 release candidate: never install `prisma@latest`. Re-evaluate Prisma 8 after Lot 2 (audit F-04). |
+| Tool                                                | Pin                                  | Where                                                                  | Reason                                                                                                                                                                                                                                                                                                                                                                      |
+| --------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node.js                                             | `26.13.1`                            | `.node-version` (local check, CI `setup-node`); `engines.node: "26.x"` | Active LTS (released 2026-11-10) and Vercel's default runtime for new projects since 2026-10-29. `engines` names the major line, not an open range such as `>=20`, which Vercel would move to the next major automatically.                                                                                                                                                 |
+| pnpm                                                | `11.29.0`                            | `packageManager`                                                       | Node 26 has no Corepack (audit F-31): pnpm is installed with `npm install --global pnpm@11.29.0`, and with `pnpm/action-setup` in CI. Not pnpm 12: it is a Rust rewrite (12.0 on 2026-08-26) and was not yet on winget, Scoop or Chocolatey at planning time. Its lockfile and settings are compatible with pnpm 11, so a later upgrade is a small change with its own ADR. |
+| Turborepo                                           | `2.11.13`                            | root `devDependencies`, exact                                          | The newest 2.11.x at least 7 days old at install time (published 2026-11-18).                                                                                                                                                                                                                                                                                               |
+| TypeScript                                          | `6.0.3`                              | installed in the TypeScript presets task                               | Not 7.x until typescript-eslint supports it (audit F-05).                                                                                                                                                                                                                                                                                                                   |
+| ESLint                                              | `9.39.5` (and `@eslint/js` `9.39.5`) | installed in the ESLint presets task                                   | Not 10.x until the plugins used by eslint-config-next support it (audit F-06).                                                                                                                                                                                                                                                                                              |
+| Prisma (`prisma`, `@prisma/client`, driver adapter) | `7.10.1` exactly                     | installed in the database task                                         | `prisma@latest` is an 8.0 release candidate: never install `prisma@latest`. Re-evaluate Prisma 8 after Lot 2 (audit F-04).                                                                                                                                                                                                                                                  |
 
 **Version rule for every other dependency:**
 
@@ -71,14 +71,14 @@
 
 pnpm 11 reads only auth and registry settings from `.npmrc`, so every other setting lives in `pnpm-workspace.yaml`.
 
-| Setting | Value | Effect |
-| --- | --- | --- |
-| `minimumReleaseAge` | `10080` | A version must be at least 7 days old before pnpm installs it (the pnpm 11 default is 1 day). This leaves time for the community and the registry to detect and remove a malicious release. |
-| `minimumReleaseAgeStrict` | `true` | If only younger versions satisfy a range, the install fails (in CI) or asks for confirmation (interactive, default "no"). In loose mode, pnpm 11.29 would install the younger version and add it to `minimumReleaseAgeExclude` by itself. pnpm 11.29 already turns strict mode on when `minimumReleaseAge` is set explicitly; we write it down so that the intent survives a change of default. |
-| `strictDepBuilds` | `true` | The pnpm 11 default, made explicit: a dependency with an unapproved install script fails the install. |
-| `allowBuilds` | `{}` | Deny by default. Each build script is approved (`name: true`) or explicitly denied (`name: false`) one at a time, with the reason recorded in the task's journal entry and pull request. |
-| `saveExact` | `true` | pnpm writes exact versions (no `^` or `~`) to `package.json` when given an exact or bare package spec. |
-| `engineStrict` | `true` | pnpm refuses to install dependencies whose `engines.node` excludes the running Node version. Verified on pnpm 11.29.0: it also fails the install (`ERR_PNPM_UNSUPPORTED_ENGINE`) when the running Node does not match the project's own `engines.node`; without `engineStrict`, that mismatch is only a warning. |
+| Setting                   | Value   | Effect                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `minimumReleaseAge`       | `10080` | A version must be at least 7 days old before pnpm installs it (the pnpm 11 default is 1 day). This leaves time for the community and the registry to detect and remove a malicious release.                                                                                                                                                                                                     |
+| `minimumReleaseAgeStrict` | `true`  | If only younger versions satisfy a range, the install fails (in CI) or asks for confirmation (interactive, default "no"). In loose mode, pnpm 11.29 would install the younger version and add it to `minimumReleaseAgeExclude` by itself. pnpm 11.29 already turns strict mode on when `minimumReleaseAge` is set explicitly; we write it down so that the intent survives a change of default. |
+| `strictDepBuilds`         | `true`  | The pnpm 11 default, made explicit: a dependency with an unapproved install script fails the install.                                                                                                                                                                                                                                                                                           |
+| `allowBuilds`             | `{}`    | Deny by default. Each build script is approved (`name: true`) or explicitly denied (`name: false`) one at a time, with the reason recorded in the task's journal entry and pull request.                                                                                                                                                                                                        |
+| `saveExact`               | `true`  | pnpm writes exact versions (no `^` or `~`) to `package.json` when given an exact or bare package spec.                                                                                                                                                                                                                                                                                          |
+| `engineStrict`            | `true`  | pnpm refuses to install dependencies whose `engines.node` excludes the running Node version. Verified on pnpm 11.29.0: it also fails the install (`ERR_PNPM_UNSUPPORTED_ENGINE`) when the running Node does not match the project's own `engines.node`; without `engineStrict`, that mismatch is only a warning.                                                                                |
 
 - We also rely on pnpm 11's default `blockExoticSubdeps: true`: transitive dependencies cannot come from Git repositories or tarball URLs.
 - `pnpm-lock.yaml` is committed, and CI installs with `pnpm install --frozen-lockfile`.
