@@ -1,0 +1,9 @@
+{
+  "extends": "@hessabi/config/tsconfig/nextjs.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": { "@hessabi/ui/*": ["./src/*"] }
+  },
+  "include": ["src"],
+  "exclude": ["node_modules"]
+}
