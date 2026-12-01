@@ -1,0 +1,17 @@
+{
+  "Home": {
+    "title": "Hessabi",
+    "subtitle": "الأساس — المرحلة الأولى",
+    "sampleAmount": "مبلغ تجريبي",
+    "sampleDate": "تاريخ تجريبي",
+    "cta": "زر تجريبي"
+  },
+  "LocaleSwitcher": {
+    "label": "اللغة",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "Units": {
+    "dh": "درهم"
+  }
+}

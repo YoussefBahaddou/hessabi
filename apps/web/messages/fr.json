@@ -1,0 +1,17 @@
+{
+  "Home": {
+    "title": "Hessabi",
+    "subtitle": "Fondation — étape 1",
+    "sampleAmount": "Montant d'exemple",
+    "sampleDate": "Date d'exemple",
+    "cta": "Bouton de test"
+  },
+  "LocaleSwitcher": {
+    "label": "Langue",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "Units": {
+    "dh": "DH"
+  }
+}

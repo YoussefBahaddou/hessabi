@@ -1,4 +1,8 @@
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
+
+// next-intl without i18n routing: the request config reads the locale cookie (ADR-0006).
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 // Baseline response headers (context section 6.10). The full nonce-based
 // Content-Security-Policy comes in Lot 5.
@@ -23,4 +27,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

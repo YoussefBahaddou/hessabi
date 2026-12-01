@@ -8,6 +8,9 @@ packages:
 minimumReleaseAge: 10080 # 7 days, in minutes (pnpm 11 default: 1440)
 minimumReleaseAgeStrict: true # fail (CI) or ask (terminal) instead of installing a younger version
 strictDepBuilds: true # pnpm 11 default, made explicit: unapproved build scripts fail the install
-allowBuilds: {} # approve each dependency build script explicitly (name: true/false)
+allowBuilds: # approve each dependency build script explicitly (name: true/false)
+  # next-intl dependencies (T9). Both ship prebuilt native binaries as optional packages.
+  '@parcel/watcher': false # install script only compiles from source when build_from_source=true
+  '@swc/core': false # postinstall only validates the binding (fallback would run npm install)
 saveExact: true # write exact versions to package.json
 engineStrict: true # refuse dependencies that exclude the running Node version
