@@ -1,0 +1,24 @@
+// Hessabi database schema (see docs/adr/0004-database-neon-roles-prisma-migrations.md).
+//
+// Prisma 7: no `url` here. The CLI reads it from prisma7.config.ts and the runtime
+// passes it to the driver adapter in src/client.ts.
+// Step 1 holds only the technical `app_meta` table: business tables start in Lot 2.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Technical key/value metadata (for example the schema baseline marker).
+/// Never holds business data or secrets.
+model AppMeta {
+  key       String   @id
+  value     String
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  @@map("app_meta")
+}

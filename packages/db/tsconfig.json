@@ -1,0 +1,12 @@
+{
+  "extends": "@hessabi/config/tsconfig/library.json",
+  "compilerOptions": {
+    // Node.js APIs (pg, process, crypto) are used by the client and the bootstrap script.
+    "types": ["node"],
+    // The generated Prisma client and the Node-run bootstrap script use `.ts` import paths.
+    "allowImportingTsExtensions": true,
+    // Node 26 runs scripts/*.ts by type stripping: no enum, namespace or parameter property.
+    "erasableSyntaxOnly": true
+  },
+  "include": ["src", "scripts", "prisma7.config.ts", "vitest.config.ts"]
+}

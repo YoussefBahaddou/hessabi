@@ -12,5 +12,8 @@ allowBuilds: # approve each dependency build script explicitly (name: true/false
   # next-intl dependencies (T9). Both ship prebuilt native binaries as optional packages.
   '@parcel/watcher': false # install script only compiles from source when build_from_source=true
   '@swc/core': false # postinstall only validates the binding (fallback would run npm install)
+  # Prisma CLI (T12, ADR-0004).
+  'prisma': false # preinstall only checks the Node.js version (engines.node already enforces it)
+  '@prisma/engines': false # postinstall pre-downloads the schema engine; the CLI downloads it on first use
 saveExact: true # write exact versions to package.json
 engineStrict: true # refuse dependencies that exclude the running Node version
