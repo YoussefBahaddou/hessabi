@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@hessabi/core": "workspace:*",
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@hessabi/config": "workspace:*",
+    "@playwright/test": "1.65.1",
     "@types/node": "26.6.7",
     "@types/react": "19.3.1",
     "@types/react-dom": "19.3.0",
