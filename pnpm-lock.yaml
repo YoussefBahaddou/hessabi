@@ -38,6 +38,9 @@ importers:
       '@hessabi/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@hessabi/infra':
+        specifier: workspace:*
+        version: link:../../packages/infra
       '@hessabi/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -173,6 +176,31 @@ importers:
       prisma:
         specifier: 7.10.1
         version: 7.10.1(@types/node@26.6.7)(@types/react-dom@19.3.0(@types/react@19.3.1))(@types/react@19.3.1)(magicast@0.5.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: 5.1.1
+        version: 5.1.1(@edge-runtime/vm@3.2.0)(@types/node@26.6.7)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@26.6.7)(esbuild@0.27.0)(jiti@2.7.0)(tsx@4.21.0))
+
+  packages/infra:
+    dependencies:
+      '@hessabi/core':
+        specifier: workspace:*
+        version: link:../core
+      nodemailer:
+        specifier: 10.6.1
+        version: 10.6.1
+    devDependencies:
+      '@hessabi/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 26.6.7
+        version: 26.6.7
+      eslint:
+        specifier: 9.39.5
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -4733,6 +4761,10 @@ packages:
   node-releases@2.0.65:
     resolution: {integrity: sha512-PfvofsGQ+MiOQIPkX9fU8ELUWmy5zL74CdQaph/ismKszfFkfwXaw0cGiwbwym2hT9k5+mdyl8O5WQ1MD8EHmA==}
     engines: {node: '>=18'}
+
+  nodemailer@10.6.1:
+    resolution: {integrity: sha512-d7kfFfS/tR4Aca+SBvRaQ+MXKNv7d2JiRe5TxaRcFT/kYMh4GGPnW9aKksTIEvyEbA7d/7HYWE4YPDEHxzJj/g==}
+    engines: {node: '>=20.0.0'}
 
   nopt@8.1.0:
     resolution: {integrity: sha512-ieGu42u/Qsa4TFktmaKEwM6MQH0pOWnaB3htzh0JRtx84+Mebc0cbZYN5bC+6WTZ4+77xrL9Pn5m7CV6VIkV7A==}
@@ -10539,6 +10571,8 @@ snapshots:
     optional: true
 
   node-releases@2.0.65: {}
+
+  nodemailer@10.6.1: {}
 
   nopt@8.1.0:
     dependencies:
