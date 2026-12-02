@@ -259,6 +259,10 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: pnpm exec vercel pull --yes --environment=preview --token "$VERCEL_TOKEN"
+      # vercel build runs the Next.js preset (`pnpm run build` = `next build` in apps/web), not
+      # turbo, so nothing would generate the git-ignored Prisma client. No database, no secret.
+      - name: Generate the Prisma client
+        run: pnpm turbo run build --filter @hessabi/db
       - name: Build (no secret needed at build time)
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -331,6 +335,10 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: pnpm exec vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
+      # vercel build runs the Next.js preset (`pnpm run build` = `next build` in apps/web), not
+      # turbo, so nothing would generate the git-ignored Prisma client. No database, no secret.
+      - name: Generate the Prisma client
+        run: pnpm turbo run build --filter @hessabi/db
       - name: Build for production (no secret needed at build time)
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
