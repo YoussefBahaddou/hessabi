@@ -17,7 +17,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
-  transpilePackages: ['@hessabi/core', '@hessabi/db', '@hessabi/ui'],
+  transpilePackages: ['@hessabi/core', '@hessabi/db', '@hessabi/infra', '@hessabi/ui'],
   // Inlined at build time. Declared in apps/web/turbo.json (Turborepo strict env mode).
   env: {
     APP_COMMIT_SHA: process.env.APP_COMMIT_SHA ?? 'local',

@@ -1,0 +1,8 @@
+{
+  "extends": "@hessabi/config/tsconfig/library.json",
+  "compilerOptions": {
+    // Node.js APIs and nodemailer's own types.
+    "types": ["node"]
+  },
+  "include": ["src", "vitest.config.ts"]
+}
