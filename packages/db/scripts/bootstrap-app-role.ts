@@ -1,4 +1,4 @@
-// Creates or updates the least-privilege runtime role `hessabi_app` (ADR-0004).
+// Creates or updates the least-privilege runtime role `hessabi_app` (ADR-0004, ADR-0008).
 //
 // Run by Node 26 type stripping (erasable TypeScript only):
 //   pnpm --filter @hessabi/db run bootstrap:app-role
@@ -11,9 +11,9 @@
 // It never prints a URL or a password. It prints only the role's attributes and
 // fails (rolling everything back) if the role could bypass least privilege.
 //
-// The password is sent as a SCRAM-SHA-256 verifier computed here (as psql's
-// \password does), so the plaintext never reaches server logs or pg_stat_statements.
-import { createHash, createHmac, pbkdf2Sync, randomBytes } from 'node:crypto';
+// The password is sent in plaintext, quoted with pg's escapeLiteral: Neon's control
+// plane rejects pre-hashed (SCRAM) verifiers (ADR-0008). PostgreSQL stores it hashed
+// (password_encryption = scram-sha-256).
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
@@ -22,8 +22,6 @@ import pg from 'pg';
 export const APP_ROLE = 'hessabi_app';
 export const EXPECTED_DATABASE = 'hessabi';
 export const MIN_PASSWORD_LENGTH = 32;
-/** PostgreSQL's default `scram_iterations`. */
-export const SCRAM_ITERATIONS = 4096;
 
 /**
  * Checks the runtime-role password and returns it. Error messages never contain the value.
@@ -45,20 +43,14 @@ export function assertStrongPassword(value: string | undefined): string {
 }
 
 /**
- * Builds a PostgreSQL SCRAM-SHA-256 password verifier (RFC 5802 / RFC 7677):
- * `SCRAM-SHA-256$<iterations>:<salt>$<StoredKey>:<ServerKey>` (base64 parts).
- * The password must already be ASCII (hex), so SASLprep leaves it unchanged.
+ * The one statement that sets the password: `CREATE ROLE` when the role is missing
+ * (all other attributes keep their `NO…` defaults), `ALTER ROLE` otherwise.
+ * Creating with the password in a single statement means Neon never sees a
+ * password-less login role. The password is quoted with pg's `escapeLiteral`.
  */
-export function scramSha256Verifier(
-  password: string,
-  salt: Buffer = randomBytes(16),
-  iterations: number = SCRAM_ITERATIONS,
-): string {
-  const saltedPassword = pbkdf2Sync(password, salt, iterations, 32, 'sha256');
-  const clientKey = createHmac('sha256', saltedPassword).update('Client Key').digest();
-  const storedKey = createHash('sha256').update(clientKey).digest();
-  const serverKey = createHmac('sha256', saltedPassword).update('Server Key').digest();
-  return `SCRAM-SHA-256$${iterations}:${salt.toString('base64')}$${storedKey.toString('base64')}:${serverKey.toString('base64')}`;
+export function passwordStatement(roleExists: boolean, password: string): string {
+  const verb = roleExists ? 'ALTER' : 'CREATE';
+  return `${verb} ROLE ${pg.escapeIdentifier(APP_ROLE)} WITH LOGIN PASSWORD ${pg.escapeLiteral(password)}`;
 }
 
 export type RoleReport = {
@@ -109,7 +101,7 @@ async function main(): Promise<void> {
   if (url === undefined || url === '') {
     throw new Error('MIGRATOR_DATABASE_URL is not set.');
   }
-  const verifier = scramSha256Verifier(assertStrongPassword(process.env['APP_ROLE_PASSWORD']));
+  const password = assertStrongPassword(process.env['APP_ROLE_PASSWORD']);
 
   const client = new pg.Client({ connectionString: url });
   await client.connect();
@@ -124,13 +116,7 @@ async function main(): Promise<void> {
 
     await client.query('BEGIN');
     const exists = await client.query('SELECT 1 FROM pg_roles WHERE rolname = $1', [APP_ROLE]);
-    if (exists.rowCount === 0) {
-      // Defaults: NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS.
-      await client.query(`CREATE ROLE ${client.escapeIdentifier(APP_ROLE)} WITH LOGIN`);
-    }
-    await client.query(
-      `ALTER ROLE ${client.escapeIdentifier(APP_ROLE)} WITH LOGIN PASSWORD ${client.escapeLiteral(verifier)}`,
-    );
+    await client.query(passwordStatement(exists.rowCount !== 0, password));
     await client.query(`REVOKE ALL ON DATABASE ${EXPECTED_DATABASE} FROM PUBLIC`);
     await client.query(`GRANT CONNECT ON DATABASE ${EXPECTED_DATABASE} TO ${APP_ROLE}`);
 

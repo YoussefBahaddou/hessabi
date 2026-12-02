@@ -1,14 +1,11 @@
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import { createRequire } from 'node:module';
-
 import { describe, expect, it } from 'vitest';
 
 import {
   type RoleReport,
   assertStrongPassword,
   describeError,
+  passwordStatement,
   roleProblems,
-  scramSha256Verifier,
 } from './bootstrap-app-role.ts';
 
 describe('describeError', () => {
@@ -73,62 +70,23 @@ describe('assertStrongPassword', () => {
   });
 });
 
-// --- SCRAM-SHA-256 verifier --------------------------------------------------------------
+// --- Password statement (ADR-0008) ---------------------------------------------------------
 
-type SaslSession = { clientNonce: string; response: string };
-type SaslModule = {
-  startSession(mechanisms: string[]): SaslSession;
-  continueSession(session: SaslSession, password: string, serverData: string): Promise<void>;
-  finalizeSession(session: SaslSession, serverData: string): void;
-};
-// node-postgres' own SCRAM client: an implementation independent of the code under test.
-const sasl = createRequire(import.meta.url)('pg/lib/crypto/sasl.js') as SaslModule;
-
-/** PostgreSQL's server-side check (auth-scram.c, verify_client_proof) against `verifier`. */
-async function serverAccepts(verifier: string, password: string): Promise<boolean> {
-  const match = /^SCRAM-SHA-256\$(\d+):([^$]+)\$([^:]+):(.+)$/.exec(verifier);
-  if (match === null) throw new Error('malformed verifier');
-  const [, iterations = '', salt = '', storedB64 = '', serverB64 = ''] = match;
-  const storedKey = Buffer.from(storedB64, 'base64');
-
-  const session = sasl.startSession(['SCRAM-SHA-256']);
-  const serverFirst = `r=${session.clientNonce}srvnonce,s=${salt},i=${iterations}`;
-  await sasl.continueSession(session, password, serverFirst);
-
-  const [withoutProof = '', proofB64 = ''] = session.response.split(',p=');
-  const authMessage = `n=*,r=${session.clientNonce},${serverFirst},${withoutProof}`;
-  const clientSignature = createHmac('sha256', storedKey).update(authMessage).digest();
-  const proof = Buffer.from(proofB64, 'base64');
-  const clientKey = Buffer.from(proof.map((byte, i) => byte ^ (clientSignature[i] ?? 0)));
-  const ok = timingSafeEqual(createHash('sha256').update(clientKey).digest(), storedKey);
-  if (ok) {
-    const serverSignature = createHmac('sha256', Buffer.from(serverB64, 'base64'))
-      .update(authMessage)
-      .digest('base64');
-    sasl.finalizeSession(session, `v=${serverSignature}`); // throws if the client disagrees
-  }
-  return ok;
-}
-
-describe('scramSha256Verifier', () => {
-  it('has the PostgreSQL format and never contains the password', () => {
-    const verifier = scramSha256Verifier(GOOD);
-    expect(verifier).toMatch(
-      /^SCRAM-SHA-256\$4096:[A-Za-z0-9+/]{22}==\$[A-Za-z0-9+/=]{44}:[A-Za-z0-9+/=]{44}$/,
+describe('passwordStatement', () => {
+  it('creates a missing role with LOGIN and the quoted plaintext password, nothing else', () => {
+    expect(passwordStatement(false, GOOD)).toBe(
+      `CREATE ROLE "hessabi_app" WITH LOGIN PASSWORD '${GOOD}'`,
     );
-    expect(verifier).not.toContain(GOOD);
   });
 
-  it('is deterministic for a given salt and random otherwise', () => {
-    const salt = Buffer.alloc(16, 7);
-    expect(scramSha256Verifier(GOOD, salt)).toBe(scramSha256Verifier(GOOD, salt));
-    expect(scramSha256Verifier(GOOD)).not.toBe(scramSha256Verifier(GOOD));
+  it('only resets the password of an existing role (idempotent re-run)', () => {
+    expect(passwordStatement(true, GOOD)).toBe(
+      `ALTER ROLE "hessabi_app" WITH LOGIN PASSWORD '${GOOD}'`,
+    );
   });
 
-  it('authenticates the right password through node-postgres SCRAM, and only that one', async () => {
-    const verifier = scramSha256Verifier(GOOD);
-    await expect(serverAccepts(verifier, GOOD)).resolves.toBe(true);
-    await expect(serverAccepts(verifier, GOOD.replace('0', '1'))).resolves.toBe(false);
+  it('never sends a pre-hashed verifier (Neon rejects them)', () => {
+    expect(passwordStatement(false, GOOD)).not.toMatch(/SCRAM-SHA-256|md5/);
   });
 });
 
