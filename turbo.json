@@ -2,9 +2,11 @@
   "$schema": "./node_modules/turbo/schema.json",
   "envMode": "strict",
   "globalDependencies": [".node-version"],
+  "globalPassThroughEnv": ["CI"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "env": ["APP_COMMIT_SHA", "NEXT_PUBLIC_*"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**", "src/generated/**"]
     },
     "typecheck": {
@@ -20,11 +22,12 @@
     "test:int": {
       "dependsOn": ["^build"],
       "cache": false,
-      "env": ["TEST_APP_DATABASE_URL", "TEST_MIGRATOR_DATABASE_URL"]
+      "env": ["TEST_*"]
     },
     "test:e2e": {
       "dependsOn": ["build"],
-      "cache": false
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
     },
     "dev": {
       "dependsOn": ["^build"],

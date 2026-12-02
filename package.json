@@ -17,7 +17,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:i18n": "node tools/scripts/check-i18n.mjs",
-    "verify": "pnpm format:check && pnpm check:i18n && turbo run lint typecheck test"
+    "check:env": "node tools/scripts/check-env.mjs",
+    "verify": "pnpm format:check && pnpm check:i18n && pnpm check:env && turbo run lint typecheck test"
   },
   "devDependencies": {
     "@types/node": "26.6.6",
