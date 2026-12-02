@@ -18,10 +18,12 @@
     "format:check": "prettier --check .",
     "check:i18n": "node tools/scripts/check-i18n.mjs",
     "check:env": "node tools/scripts/check-env.mjs",
-    "verify": "pnpm format:check && pnpm check:i18n && pnpm check:env && turbo run lint typecheck test"
+    "depcruise": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "verify": "pnpm format:check && pnpm check:i18n && pnpm check:env && pnpm depcruise && turbo run lint typecheck test"
   },
   "devDependencies": {
     "@types/node": "26.6.6",
+    "dependency-cruiser": "18.9.0",
     "prettier": "3.10.1",
     "turbo": "2.11.13",
     "typescript": "6.0.3"
