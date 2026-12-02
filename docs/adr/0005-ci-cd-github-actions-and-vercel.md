@@ -39,7 +39,7 @@ The job ID **is** the check name: no job has a `name:` override. Renaming a job 
 
 | Job (check)   | What it runs                                                                                                                                                                                            | Timeout |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `verify`      | `pnpm format:check`, `pnpm check:i18n`, `pnpm check:env`, `pnpm depcruise`, then `pnpm turbo run lint typecheck test`                                                                                   | 15 min  |
+| `verify`      | `pnpm format:check`, `pnpm check:i18n`, `pnpm check:env`, `prisma generate` (`turbo run build --filter @hessabi/db`), `pnpm depcruise`, then `pnpm turbo run lint typecheck test`                       | 15 min  |
 | `integration` | `postgres:18` service → `ci-bootstrap.sql` → `bootstrap:app-role` with a runtime password → `migrate:deploy` → `test:int`, then an assertion that every test ran and passed                             | 15 min  |
 | `e2e`         | the same database preparation → `turbo run build --filter @hessabi/web` → `playwright install --with-deps chromium` → `test:e2e` against `next start`; on failure, the HTML report is uploaded (7 days) | 20 min  |
 | `gitleaks`    | full-history checkout → the official 8.30.1 tarball, verified twice → `gitleaks git --redact --exit-code 1 .`                                                                                           | 10 min  |
@@ -47,6 +47,7 @@ The job ID **is** the check name: no job has a `name:` override. Renaming a job 
 
 - **The jobs are independent and run in parallel** (no `needs:`). Each one reports its own required check as early as possible, and a lint failure does not hide an E2E failure.
 - `verify` runs the same commands as `pnpm verify`, one step per check, so the failing check is visible at a glance in the job's steps.
+- **The Prisma client is generated before `depcruise`.** `packages/db/src` imports the generated client (`src/generated/`, git-ignored), and dependency-cruiser reports an import it cannot resolve as an error (`not-to-unresolvable`). On a fresh checkout nothing has run `prisma generate` yet; the first CI run failed on exactly this. `turbo run lint typecheck test` then reuses that build from turbo's local cache.
 - Every job runs directly on `ubuntu-latest` (no `container:`), so a service is reachable at `localhost:5432`.
 
 ### Shared setup and caching
