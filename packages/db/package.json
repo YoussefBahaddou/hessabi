@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:int": "vitest run --config vitest.int.config.ts",
     "migrate:deploy": "prisma migrate deploy",
     "migrate:status": "prisma migrate status",
     "bootstrap:app-role": "node scripts/bootstrap-app-role.ts"

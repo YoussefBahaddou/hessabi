@@ -1,6 +1,8 @@
 {
   "extends": "@hessabi/config/tsconfig/nextjs.json",
   "compilerOptions": {
+    // @hessabi/db is consumed as source and uses `.ts` import paths; the app never emits.
+    "allowImportingTsExtensions": true,
     "paths": { "@/*": ["./src/*"] }
   },
   "include": [

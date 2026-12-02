@@ -17,6 +17,11 @@
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"]
     },
+    "test:int": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "env": ["TEST_APP_DATABASE_URL", "TEST_MIGRATOR_DATABASE_URL"]
+    },
     "test:e2e": {
       "dependsOn": ["build"],
       "cache": false

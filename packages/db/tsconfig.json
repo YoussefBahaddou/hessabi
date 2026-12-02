@@ -8,5 +8,12 @@
     // Node 26 runs scripts/*.ts by type stripping: no enum, namespace or parameter property.
     "erasableSyntaxOnly": true
   },
-  "include": ["src", "scripts", "prisma7.config.ts", "vitest.config.ts"]
+  "include": [
+    "src",
+    "scripts",
+    "test",
+    "prisma7.config.ts",
+    "vitest.config.ts",
+    "vitest.int.config.ts"
+  ]
 }

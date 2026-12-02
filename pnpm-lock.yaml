@@ -26,6 +26,9 @@ importers:
       '@hessabi/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@hessabi/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@hessabi/ui':
         specifier: workspace:*
         version: link:../../packages/ui

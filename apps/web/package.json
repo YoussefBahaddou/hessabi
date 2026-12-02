@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@hessabi/core": "workspace:*",
+    "@hessabi/db": "workspace:*",
     "@hessabi/ui": "workspace:*",
     "@radix-ui/react-direction": "1.2.0",
     "@tailwindcss/postcss": "4.3.5",
