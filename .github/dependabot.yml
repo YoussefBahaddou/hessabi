@@ -1,0 +1,45 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Africa/Casablanca
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: typescript
+        versions: ['>=6.1.0']
+      - dependency-name: eslint
+        versions: ['>=10.0.0']
+      - dependency-name: '@eslint/js'
+        versions: ['>=10.0.0']
+      - dependency-name: prisma
+        versions: ['>=8.0.0-0']
+      - dependency-name: '@prisma/*'
+        versions: ['>=8.0.0-0']
+      - dependency-name: pnpm
+        versions: ['>=12.0.0']
+      - dependency-name: '@types/node'
+        versions: ['>=27.0.0']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Africa/Casablanca
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+      include: scope
