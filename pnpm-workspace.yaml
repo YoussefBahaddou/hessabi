@@ -17,5 +17,8 @@ allowBuilds: # approve each dependency build script explicitly (name: true/false
   '@prisma/engines': false # postinstall pre-downloads the schema engine; the CLI downloads it on first use
   # lefthook (T17). postinstall only runs `lefthook install`; the root "prepare" script does that explicitly.
   'lefthook': false
+  # Vercel CLI (T23, ADR-0005). postinstall only validates the binary and swaps in a faster shim;
+  # esbuild finds its binary through the platform's optional @esbuild/* package without it.
+  'esbuild': false
 saveExact: true # write exact versions to package.json
 engineStrict: true # refuse dependencies that exclude the running Node version

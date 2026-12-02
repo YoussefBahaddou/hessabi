@@ -2,7 +2,9 @@
 #
 # Rules (docs/adr/0005, CLAUDE.md):
 # - Every action is pinned to a full commit SHA, with the release tag in a comment.
-# - The token is read-only; no job widens it. No secret and no environment is used here.
+# - The token is read-only; no job widens it.
+# - Secrets exist only in the GitHub environments `preview` and `production` (deploy jobs).
+#   Each secret is given only to the step that needs it, through `env:`; never `${{ }}` in `run:`.
 # - `pull_request` only, never `pull_request_target`.
 # - Never interpolate a `github.event` expression inside `run:`: pass it through `env:`.
 # - Each job ID is its check name (no `name:` override): the ruleset requires these names.
@@ -218,3 +220,157 @@ jobs:
             echo "::error::The PR title must follow Conventional Commits: <type>(<scope>): <summary> (see CLAUDE.md)."
             exit 1
           fi
+
+  # Deployments (ADR-0005, part 2): migrate (hessabi_migrator, CI only) -> vercel pull ->
+  # vercel build (APP_COMMIT_SHA) -> vercel deploy --prebuilt -> smoke test. Any failing step
+  # fails the job. Vercel's Git integration is disabled (apps/web/vercel.json).
+  deploy-preview:
+    # Same-repository pull requests only, never Dependabot: fork and Dependabot runs receive no
+    # environment secrets, so the job would fail instead of being skipped.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    needs: [verify, integration, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      # Not secret: identify the Vercel project for `vercel pull/build/deploy`.
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Apply migrations to the Neon preview branch (hessabi_migrator)
+        env:
+          MIGRATOR_DATABASE_URL: ${{ secrets.MIGRATOR_DATABASE_URL }}
+        run: pnpm --filter @hessabi/db run migrate:deploy
+      - name: Pull the Vercel preview settings
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: pnpm exec vercel pull --yes --environment=preview --token "$VERCEL_TOKEN"
+      - name: Build (no secret needed at build time)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          APP_COMMIT_SHA: ${{ github.sha }}
+        run: pnpm exec vercel build --token "$VERCEL_TOKEN"
+      - name: Deploy the prebuilt output
+        id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          url="$(pnpm exec vercel deploy --prebuilt --token "$VERCEL_TOKEN")"
+          if [[ ! "${url}" =~ ^https://[a-z0-9.-]+\.vercel\.app$ ]]; then
+            echo "::error::vercel deploy did not print a deployment URL."
+            exit 1
+          fi
+          echo "url=${url}" >> "$GITHUB_OUTPUT"
+          echo "Preview deployment: ${url}"
+      - name: Smoke test the preview deployment
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: node tools/scripts/smoke.mjs "${DEPLOY_URL}" | tee "${RUNNER_TEMP}/smoke-preview.txt"
+      - name: Write the job summary
+        if: always() && steps.deploy.outputs.url != ''
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          {
+            echo "### Preview deployment"
+            echo ""
+            echo "- URL: ${DEPLOY_URL}"
+            echo "- Smoke: \`$(tail -n 1 "${RUNNER_TEMP}/smoke-preview.txt" 2>/dev/null || echo 'not run')\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-production:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [verify, integration, e2e, gitleaks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    # Never two production deployments at once (migrations included). A queued deployment
+    # is never cancelled by a newer one while it runs; GitHub keeps only the newest pending one.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      # Not secret: identify the Vercel project for `vercel pull/build/deploy`.
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Apply migrations to the Neon main branch (hessabi_migrator)
+        env:
+          MIGRATOR_DATABASE_URL: ${{ secrets.MIGRATOR_DATABASE_URL }}
+        run: pnpm --filter @hessabi/db run migrate:deploy
+      - name: Pull the Vercel production settings
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: pnpm exec vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
+      - name: Build for production (no secret needed at build time)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          APP_COMMIT_SHA: ${{ github.sha }}
+        run: pnpm exec vercel build --prod --token "$VERCEL_TOKEN"
+      - name: Deploy the prebuilt output to production
+        id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          url="$(pnpm exec vercel deploy --prebuilt --prod --token "$VERCEL_TOKEN")"
+          if [[ ! "${url}" =~ ^https://[a-z0-9.-]+\.vercel\.app$ ]]; then
+            echo "::error::vercel deploy did not print a deployment URL."
+            exit 1
+          fi
+          echo "url=${url}" >> "$GITHUB_OUTPUT"
+          echo "Production deployment: ${url}"
+      - name: Smoke test the production deployment URL
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: node tools/scripts/smoke.mjs "${DEPLOY_URL}" | tee "${RUNNER_TEMP}/smoke-deployment.txt"
+      - name: Smoke test the production domain
+        # No bypass header: the production domain must be public.
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: node tools/scripts/smoke.mjs "${PRODUCTION_URL}" | tee "${RUNNER_TEMP}/smoke-domain.txt"
+      - name: Write the job summary
+        if: always() && steps.deploy.outputs.url != ''
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+        run: |
+          {
+            echo "### Production deployment"
+            echo ""
+            echo "- Deployment URL: ${DEPLOY_URL}"
+            echo "- Production URL: ${PRODUCTION_URL}"
+            echo "- Smoke (deployment): \`$(tail -n 1 "${RUNNER_TEMP}/smoke-deployment.txt" 2>/dev/null || echo 'not run')\`"
+            echo "- Smoke (domain): \`$(tail -n 1 "${RUNNER_TEMP}/smoke-domain.txt" 2>/dev/null || echo 'not run')\`"
+          } >> "$GITHUB_STEP_SUMMARY"
