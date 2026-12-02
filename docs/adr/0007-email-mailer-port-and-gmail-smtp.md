@@ -68,7 +68,20 @@
 
 ## Result
 
-Pending T25. The human runs the proof of concept once from Vercel Production and records here: whether the message was sent and arrived (inbox or spam), `durationMs`, the function region, and the date. Then this ADR becomes **Accepted** (Gmail SMTP works from Vercel) or **Rejected** (it does not, and the fallback is chosen), in T27. The endpoint is disabled again afterwards.
+Run on 2026-12-02 (T25) by the human, against the production deployment of commit `f33e48f` in Vercel `fra1`, with the dedicated account and its real app password.
+
+- **Outcome: it works.** `POST /api/internal/email-poc` answered `200` with `{"ok":true,"messageId":"<…@gmail.com>","durationMs":774,"region":"fra1"}`. The message arrived in the **inbox** (not in spam) of the personal recipient address, within seconds, with the fixed subject and body. It was sent at 2026-12-02T21:35:22Z.
+- **Port 465 with implicit TLS is reachable from Vercel.** No other port was tried.
+- **Latency: 774 ms for one awaited send.** This is a single measurement and does not say whether the function was cold. It alone exceeds the 500 ms response target (PERF-02), which confirms audit F-25: a request must never wait for the send. Lot 4 sends after the response, from an outbox.
+- **The first attempts failed with a generic `502`, as designed, and the cause was credentials, not Vercel.** The error is deliberately opaque (no server reply, no credentials), so it cannot tell a rejected login from a network fault. A local check that only tries to log in to `smtp.gmail.com:465` (it sends nothing and prints no secret) separated the two: Gmail answered `535-5.7.8 Username and Password not accepted` within a second, so the network was fine. Keep this technique for future diagnosis.
+- **Pitfalls found, to remember in Lot 1:**
+  - A Google app password is **16 letters** (shown as four groups of four; Gmail accepts it with or without the spaces). A value of another length is not an app password.
+  - The **App passwords** page only appears when 2-Step Verification is on with a phone number or an authenticator app. With only a passkey, Google answers "The setting you are looking for is not available for your account".
+  - `GMAIL_SMTP_USER` must be the account the app password was created for.
+  - Deployments are prebuilt, so a changed Vercel variable only takes effect after a **new deployment** (`gh workflow run ci.yml --ref main`). A test run before it finishes still hits the old values.
+- **Switched off again:** `EMAIL_POC_ENABLED` was deleted from Vercel Production right after the test. The 404 check after the redeploy is recorded in the journal.
+
+This ADR stays **Proposed** until T27, which sets it to **Accepted**, because the proof of concept succeeded. Whether the route is deleted from the code is decided at that point: it is inert while the flag is unset.
 
 ## References
 
