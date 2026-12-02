@@ -8,6 +8,6 @@ This folder records every structural decision about Hessabi, one decision per fi
 | [0002](0002-typescript-stack-on-vercel-and-neon.md)        | TypeScript stack on Vercel and Neon                                                                    | Accepted | 2026-12-01 |
 | [0003](0003-monorepo-and-toolchain.md)                     | Monorepo and toolchain pins                                                                            | Accepted | 2026-12-01 |
 | [0004](0004-database-neon-roles-prisma-migrations.md)      | Database: Neon branches, roles, Prisma 7, migrations and driver adapter                                | Accepted | 2026-12-01 |
-| [0005](0005-ci-cd-github-actions-and-vercel.md)            | CI/CD with GitHub Actions and the Vercel CLI                                                           | Proposed | 2026-12-02 |
+| [0005](0005-ci-cd-github-actions-and-vercel.md)            | CI/CD with GitHub Actions and the Vercel CLI                                                           | Accepted | 2026-12-02 |
 | [0006](0006-internationalisation-without-locale-prefix.md) | Internationalisation without a locale prefix                                                           | Accepted | 2026-12-01 |
 | [0008](0008-plaintext-app-role-password-on-neon.md)        | Send the runtime-role password in plaintext, as Neon requires (supersedes the password bullet of 0004) | Accepted | 2026-12-02 |
