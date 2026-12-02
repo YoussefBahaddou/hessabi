@@ -1,0 +1,8 @@
+# gitleaks configuration, see https://github.com/gitleaks/gitleaks
+# Defaults only: the built-in rules apply unchanged.
+# Add NO broad allowlist (no directory, no file glob, no regex over several files).
+# If a real false positive occurs, allowlist the exact path and the exact line, and record why.
+title = "Hessabi gitleaks config"
+
+[extend]
+useDefault = true

@@ -1,0 +1,12 @@
+# Git hooks, see https://lefthook.dev/configuration/
+# Installed by the root "prepare" script (`lefthook install`). CI sets LEFTHOOK=0 and runs its own scan.
+pre-commit:
+  commands:
+    gitleaks:
+      # Scans only what is staged. --redact keeps a found secret out of the terminal and the logs.
+      run: gitleaks git --pre-commit --staged --redact --verbose --no-banner
+      fail_text: |
+        gitleaks found a possible secret in the staged changes. Commit aborted.
+        - Remove it from the file and stage the file again. Do not bypass the hook (no --no-verify).
+        - If it is a real secret, rotate it first: once pushed to a public repository, it is compromised.
+        - If it is a false positive, allowlist the exact path and line in .gitleaks.toml and explain why.

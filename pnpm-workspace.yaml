@@ -15,5 +15,7 @@ allowBuilds: # approve each dependency build script explicitly (name: true/false
   # Prisma CLI (T12, ADR-0004).
   'prisma': false # preinstall only checks the Node.js version (engines.node already enforces it)
   '@prisma/engines': false # postinstall pre-downloads the schema engine; the CLI downloads it on first use
+  # lefthook (T17). postinstall only runs `lefthook install`; the root "prepare" script does that explicitly.
+  'lefthook': false
 saveExact: true # write exact versions to package.json
 engineStrict: true # refuse dependencies that exclude the running Node version
