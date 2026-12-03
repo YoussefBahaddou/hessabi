@@ -20,7 +20,7 @@
     "check:i18n": "node tools/scripts/check-i18n.mjs",
     "check:env": "node tools/scripts/check-env.mjs",
     "depcruise": "depcruise apps packages --config .dependency-cruiser.cjs",
-    "verify": "pnpm format:check && pnpm check:i18n && pnpm check:env && pnpm depcruise && turbo run lint typecheck test"
+    "verify": "pnpm format:check && pnpm check:i18n && pnpm check:env && turbo run build --filter @hessabi/db && pnpm depcruise && turbo run lint typecheck test"
   },
   "devDependencies": {
     "@types/node": "26.6.6",
