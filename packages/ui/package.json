@@ -21,14 +21,14 @@
     "@tailwindcss/postcss": "4.3.5",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
-    "lucide-react": "1.78.0",
+    "lucide-react": "1.81.0",
     "radix-ui": "1.8.1",
     "tailwind-merge": "3.7.1",
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
     "@hessabi/config": "workspace:*",
-    "@types/react": "19.3.1",
+    "@types/react": "19.3.3",
     "eslint": "9.39.5",
     "react": "19.3.1",
     "typescript": "6.0.3"
