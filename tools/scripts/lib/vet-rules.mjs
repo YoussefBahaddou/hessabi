@@ -474,8 +474,9 @@ export const TABLE_HEADER = [
   '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
 ];
 
-function cell(value) {
-  return String(value).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+/** Markdown table cell: backslashes first, then pipes, so registry text cannot break the row. */
+export function cell(value) {
+  return String(value).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 }
 
 export function formatRow(result) {

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import {
+  cell,
   checkTrust,
   encodePackageName,
   evaluatePackage,
@@ -416,6 +417,13 @@ describe('OSV and output', () => {
     assert.deepEqual(readOsvResults(json, 2), [['GHSA-ghv9-86vm-4v8m'], []]);
     assert.throws(() => readOsvResults(json, 3), /unexpected OSV/);
     assert.throws(() => readOsvResults({}, 1), /unexpected OSV/);
+  });
+
+  test('table cells escape backslashes before pipes, and flatten newlines', () => {
+    // A trailing backslash must not cancel the pipe escape (`X\|` would end the cell early).
+    assert.equal(cell('X\\|Y'), 'X\\\\\\|Y');
+    assert.equal(cell('a\\'), 'a\\\\');
+    assert.equal(cell('line1\r\nline2'), 'line1 line2');
   });
 
   test('overall status, exit codes and table rows', () => {
