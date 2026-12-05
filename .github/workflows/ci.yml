@@ -53,6 +53,7 @@ jobs:
       - run: pnpm format:check
       - run: pnpm check:i18n
       - run: pnpm check:env
+      - run: pnpm test:tools
       # depcruise resolves packages/db's imports of the generated (git-ignored) Prisma client,
       # so generate it first. turbo reuses this build for lint, typecheck and test.
       - name: Generate the Prisma client
@@ -203,6 +204,21 @@ jobs:
         # Reads .gitleaks.toml (default rules, no allowlist). --redact keeps findings out of the log.
         run: |
           "${RUNNER_TEMP}/gitleaks" git --redact --verbose --no-banner --exit-code 1 .
+
+  # Dependency admission gate (ADR-0009): fails on a vulnerable or disallowed-license dependency
+  # added or changed by the pull request. Policy: .github/dependency-review-config.yml. It
+  # posts no comment, so the read-only token is enough.
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          config-file: ./.github/dependency-review-config.yml
 
   pr-title:
     if: github.event_name == 'pull_request'

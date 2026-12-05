@@ -18,6 +18,23 @@ Hessabi holds personal financial records, so the rules below apply from the firs
 
 **Database access.** The runtime role can read `app_meta` and cannot create tables. Default privileges for future tables grant the runtime role `SELECT`, `INSERT`, `UPDATE` and `DELETE`, so each append-only table must revoke `UPDATE`, `DELETE` and `TRUNCATE` in its own migration ([ADR-0004](adr/0004-database-neon-roles-prisma-migrations.md)). PostgreSQL stores the runtime password hashed (SCRAM-SHA-256). Neon receives the password in plaintext over TLS, as its control plane requires ([ADR-0008](adr/0008-plaintext-app-role-password-on-neon.md)).
 
+## Supply chain
+
+Every new or changed dependency is admitted under [ADR-0009](adr/0009-dependency-admission-and-vulnerability-management.md):
+
+- `node tools/scripts/vet-package.mjs <name>@<version>` before installing, and `node tools/scripts/vet-package.mjs --diff origin/main` after. Both outputs go into the pull request.
+- `pnpm install` enforces the 7-day age rule, `trustPolicy: no-downgrade` (with an exact, commented exception list in `pnpm-workspace.yaml`) and the `allowBuilds` list.
+- The required `dependency-review` check fails a pull request that adds a vulnerable dependency (any severity, any scope) or a license outside `.github/dependency-review-config.yml`.
+- Dependabot alerts are triaged within 7 days (critical, high), 30 days (medium) or 90 days (low).
+
+### Dependency risk register
+
+Accepted risks, development-only packages only (ADR-0009 §8). Each row has a review date at most 90 days away, and the matching Dependabot alert is dismissed as `tolerable_risk`.
+
+| Package@version | Advisories | Why it cannot be fixed now | Why the risk is tolerable | Review by |
+| --------------- | ---------- | -------------------------- | ------------------------- | --------- |
+| _none yet_      |            |                            |                           |           |
+
 ## Secret inventory and rotation
 
 Rotation is done by the project owner, never by an AI session. Vercel variables apply only to new deployments, so redeploy after each change (see [runbook.md](runbook.md#rotate-a-secret)).

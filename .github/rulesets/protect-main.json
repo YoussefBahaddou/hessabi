@@ -29,7 +29,8 @@
           { "context": "integration", "integration_id": 15368 },
           { "context": "e2e", "integration_id": 15368 },
           { "context": "gitleaks", "integration_id": 15368 },
-          { "context": "pr-title", "integration_id": 15368 }
+          { "context": "pr-title", "integration_id": 15368 },
+          { "context": "dependency-review", "integration_id": 15368 }
         ]
       }
     }

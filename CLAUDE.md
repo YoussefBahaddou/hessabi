@@ -36,6 +36,7 @@ Rules for AI coding sessions working in this repository. This file is public: it
 
 - pnpm only: never npm, Yarn or Corepack.
 - Add dependencies with `--save-exact` and a full version (`name@x.y.z`). Pick the newest patch within the pinned major.minor that is at least 7 days old (`minimumReleaseAge`).
+- Vet every new or changed dependency with `node tools/scripts/vet-package.mjs` before and after installing it (ADR-0009).
 - Supply-chain settings live in `pnpm-workspace.yaml`, never in `.npmrc`. Approve each dependency build script explicitly in `allowBuilds`.
 - Keep `pnpm-lock.yaml` committed. CI installs with `--frozen-lockfile`.
 - Never install `prisma@latest` (a Prisma 8 pre-release), TypeScript 7 or ESLint 10 (see ADR-0003).
