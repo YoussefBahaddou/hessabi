@@ -24,12 +24,12 @@
   },
   "devDependencies": {
     "@hessabi/config": "workspace:*",
-    "@types/node": "26.6.7",
+    "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
     "dotenv": "18.0.10",
     "eslint": "9.39.5",
     "prisma": "7.10.1",
     "typescript": "6.0.3",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   }
 }
