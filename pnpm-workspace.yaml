@@ -8,6 +8,67 @@ packages:
 minimumReleaseAge: 10080 # 7 days, in minutes (pnpm 11 default: 1440)
 minimumReleaseAgeStrict: true # fail (CI) or ask (terminal) instead of installing a younger version
 strictDepBuilds: true # pnpm 11 default, made explicit: unapproved build scripts fail the install
+trustPolicy: no-downgrade # refuse a version with weaker publishing trust than earlier ones (ADR-0009)
+# Exact exceptions to trustPolicy (decision D6, ADR-0009): one 'name@version' per line, never a
+# name alone, a range, a union or a wildcard. Each entry is a version pnpm 11.29.0 refuses today
+# (checked on 2026-12-05). A new refusal is analysed and recorded before it is added here, never
+# silently; `node tools/scripts/vet-package.mjs` shows EXCEPTED for these and WARNs on stale ones.
+trustPolicyExclude:
+  # Group 1, Vercel CLI tree (40 entries). Since about August 2026 Vercel publishes through GitHub
+  # OIDC trusted publishing with the provenance attestation turned off; pnpm counts trusted
+  # publishing only together with provenance, so these releases rank below earlier ones.
+  # Same OIDC identity for every entry; reached only through the `vercel` devDependency.
+  # Remove the group when Vercel publishes with provenance again (or the CLI leaves the tree).
+  - '@vercel/backends@27.0.0'
+  - '@vercel/build-utils@15.5.0'
+  - '@vercel/cervel@0.1.97'
+  - '@vercel/cli-auth@0.4.2'
+  - '@vercel/cli-config@0.3.1'
+  - '@vercel/cli-config@0.4.0'
+  - '@vercel/cli-exec@1.0.1'
+  - '@vercel/container@27.0.0'
+  - '@vercel/detect-agent@1.2.5'
+  - '@vercel/detect-agent@1.2.7'
+  - '@vercel/elysia@27.0.0'
+  - '@vercel/error-utils@2.2.1'
+  - '@vercel/express@27.0.0'
+  - '@vercel/fastify@27.0.0'
+  - '@vercel/gatsby-plugin-vercel-analytics@1.0.12'
+  - '@vercel/gatsby-plugin-vercel-builder@2.2.89'
+  - '@vercel/go@30.0.0'
+  - '@vercel/h3@27.0.0'
+  - '@vercel/hono@27.0.0'
+  - '@vercel/hydrogen@28.0.0'
+  - '@vercel/koa@27.0.0'
+  - '@vercel/nestjs@27.0.0'
+  - '@vercel/next@31.0.2'
+  - '@vercel/node@32.0.0'
+  - '@vercel/oidc@3.8.10'
+  - '@vercel/oidc@4.0.0'
+  - '@vercel/python-analysis@0.15.3'
+  - '@vercel/python@33.0.0'
+  - '@vercel/redwood@29.0.0'
+  - '@vercel/remix-builder@32.0.0'
+  - '@vercel/ruby@29.0.0'
+  - '@vercel/rust@28.0.0'
+  - '@vercel/static-build@29.0.0'
+  - '@vercel/static-config@3.4.4'
+  - '@vercel/vc-native-darwin-arm64@66.6.0'
+  - '@vercel/vc-native-darwin-x64@66.6.0'
+  - '@vercel/vc-native-linux-arm64@66.6.0'
+  - '@vercel/vc-native-linux-x64@66.6.0'
+  - '@vercel/vc-native-win32-x64@66.6.0'
+  - 'vercel@66.6.0'
+  # Group 2, Prisma CLI. Published by a bot token without provenance after 7.9.1 had trusted
+  # publishing and provenance. 7.10.1 is the last 7.x release and the ADR-0003 pin, in use since
+  # J0; the human approved this exception (D6). Remove it with the next Prisma upgrade.
+  - 'prisma@7.10.1'
+  # Group 3, older majors maintained after a newer major gained provenance. pnpm compares by
+  # publish date, not semver, so a later patch of the old major looks like a downgrade (a known
+  # false positive). Remove each entry when that version leaves the tree.
+  - 'eslint-import-resolver-typescript@3.10.1'
+  - 'semver@6.3.1'
+  - 'undici@5.29.0'
 allowBuilds: # approve each dependency build script explicitly (name: true/false)
   # next-intl dependencies (T9). Both ship prebuilt native binaries as optional packages.
   '@parcel/watcher': false # install script only compiles from source when build_from_source=true

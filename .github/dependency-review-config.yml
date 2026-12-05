@@ -1,0 +1,74 @@
+# Dependency review policy for Hessabi: docs/adr/0009-dependency-admission-and-vulnerability-management.md
+#
+# Read by actions/dependency-review-action v5.0.1 (bbc44d14a204704ccc493733616cd1e93a0321ec) in the
+# `dependency-review` CI job, and by tools/scripts/vet-package.mjs (allow-licenses and
+# allow-dependencies-licenses). This file is the single source of truth for the license policy.
+#
+# Every key must be an input of action.yml at the pinned SHA. The action drops unknown keys
+# silently, so a misspelt key switches its setting off: tools/scripts/lib/vet-rules.test.mjs
+# fails on any key that is not a real input.
+
+# Vulnerabilities: fail on every severity, in every scope. The action's default scope is
+# `runtime` only, and most of Hessabi's tree is development tooling.
+vulnerability-check: true
+fail-on-severity: low
+fail-on-scopes:
+  - runtime
+  - development
+  - unknown
+show-patched-versions: true
+
+# Licenses: permissive licenses only. Never widen this list for one package: add a named
+# exception below instead.
+license-check: true
+allow-licenses:
+  - 0BSD
+  - Apache-2.0
+  - BlueOak-1.0.0
+  - BSD-2-Clause
+  - BSD-3-Clause
+  - CC-BY-4.0 # caniuse-lite (browser support data)
+  - CC0-1.0
+  - ISC
+  - MIT
+  - MIT-0
+  - MPL-2.0 # file-level copyleft: lightningcss, axe-core, edge-runtime (used unmodified)
+  - Python-2.0 # argparse
+  - Unlicense
+
+# Named exceptions (purls; the action matches them by package name, any version). Each one is
+# a package already in the tree on 2026-12-05, with the reason it is acceptable.
+allow-dependencies-licenses:
+  # LGPL-3.0-or-later: prebuilt libvips loaded dynamically by sharp, an optional dependency of
+  # next (image optimisation). Unmodified, separately replaceable binaries.
+  - pkg:npm/%40img/sharp-libvips-darwin-arm64
+  - pkg:npm/%40img/sharp-libvips-darwin-x64
+  - pkg:npm/%40img/sharp-libvips-linux-arm
+  - pkg:npm/%40img/sharp-libvips-linux-arm64
+  - pkg:npm/%40img/sharp-libvips-linux-ppc64
+  - pkg:npm/%40img/sharp-libvips-linux-riscv64
+  - pkg:npm/%40img/sharp-libvips-linux-s390x
+  - pkg:npm/%40img/sharp-libvips-linux-x64
+  - pkg:npm/%40img/sharp-libvips-linuxmusl-arm64
+  - pkg:npm/%40img/sharp-libvips-linuxmusl-x64
+  # Apache-2.0 AND LGPL-3.0-or-later (AND MIT): sharp builds that bundle the same libvips.
+  - pkg:npm/%40img/sharp-wasm32
+  - pkg:npm/%40img/sharp-win32-arm64
+  - pkg:npm/%40img/sharp-win32-ia32
+  - pkg:npm/%40img/sharp-win32-x64
+  # EPL-2.0 and "MIT and ISC" (not valid SPDX): graph layout and chart helpers of Prisma Studio,
+  # reached only through the prisma CLI (development tool, never bundled into the app).
+  - pkg:npm/elkjs
+  - pkg:npm/%40visx/vendor
+  # Apache-2.0 WITH LLVM-exception (the action matches a WITH expression only as written):
+  # reached only through the Vercel CLI (development tool).
+  - pkg:npm/%40bytecodealliance/preview2-shim
+  # No license field in the manifest; its repository (vercel/vercel) is Apache-2.0. The action
+  # only reports a missing license, but the vet tool fails it. Vercel CLI (development tool).
+  - pkg:npm/%40vercel/cli-auth
+
+# Output: no PR comment, so the job needs no write permission. OpenSSF Scorecard is shown,
+# with a warning (not a failure) below 3.
+comment-summary-in-pr: never
+show-openssf-scorecard: true
+warn-on-openssf-scorecard-level: 3
