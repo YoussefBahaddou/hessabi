@@ -34,7 +34,7 @@ Migrations run before each production deployment, as the owner role `hessabi_mig
 - Baseline security headers and no `X-Powered-By` header (see [security.md](security.md)).
 - Shared packages: `@hessabi/config` (TypeScript and ESLint presets), `@hessabi/core` (skeleton, `assertNever`, the `Mailer` port types), `@hessabi/infra` (Gmail SMTP `Mailer` adapter), `@hessabi/db` (Prisma 7 client, baseline migration `0001`, role bootstrap script), `@hessabi/ui` (Tailwind CSS v4 and a shadcn/ui button).
 - A database with two roles, `hessabi_migrator` (owner, used by CI and locally on the `dev` branch) and `hessabi_app` (runtime). The only table is the technical `app_meta`.
-- A proof-of-concept route, `POST /api/internal/email-poc`, disabled in production. It tested that Gmail SMTP works from a Vercel production function ([ADR-0007](adr/0007-email-mailer-port-and-gmail-smtp.md)).
+- Gmail SMTP was proven to work from a Vercel production function ([ADR-0007](adr/0007-email-mailer-port-and-gmail-smtp.md)). The verification route used for that proof was deleted in Step 2 (T2); the `Mailer` port and the adapter stay.
 - Tests: Vitest unit tests in the packages that contain code, a database privilege integration test, and one Playwright end-to-end test.
 - Tooling: pnpm and Turborepo, Prettier, ESLint 9, TypeScript 6, dependency-cruiser layer rules, a French and Arabic key parity check, an environment variable check, and gitleaks (pre-commit hook and CI scan).
 - A CI workflow (`.github/workflows/ci.yml`) with the jobs `verify`, `integration`, `e2e`, `gitleaks` and `pr-title`, and the deployment jobs `deploy-preview` and `deploy-production`. Dependabot, a pull request template and a security policy are in place.

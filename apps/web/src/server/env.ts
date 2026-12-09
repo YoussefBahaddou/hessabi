@@ -16,14 +16,10 @@ const serverEnvSchema = z.object({
   APP_COMMIT_SHA: z.string().min(1).default('local'),
   // Injected by Vercel at runtime (for example `fra1`).
   VERCEL_REGION: z.string().min(1).optional(),
-  // E-mail proof of concept (ADR-0007). All optional: absent means the route is off. Deliberately
-  // plain strings, so a typo here can never make `getServerEnv()` fail and take /api/health down
-  // with it; the route checks and treats an empty value as unset.
+  // Security e-mails (T14). Optional: absent means e-mails are skipped. Deliberately plain
+  // strings, so a typo here can never make `getServerEnv()` fail and take /api/health down.
   GMAIL_SMTP_USER: z.string().optional(),
   GMAIL_SMTP_APP_PASSWORD: z.string().optional(),
-  EMAIL_POC_ENABLED: z.string().optional(),
-  EMAIL_POC_SECRET: z.string().optional(),
-  EMAIL_POC_RECIPIENT: z.string().optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

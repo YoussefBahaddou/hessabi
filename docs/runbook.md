@@ -55,7 +55,7 @@ Check that the `smoke PASS` lines of the run show the expected commit. Running `
 The project owner generates and stores every new secret. An AI-assisted session never sees the value. The table of secrets, with where each one lives, is in [security.md](security.md#secret-inventory-and-rotation).
 
 1. Generate the new value, and store it in the password manager.
-2. Update it where it lives: the Vercel variable (Production or Preview, Sensitive), or the GitHub environment secret (`preview` or `production`).
+2. Update it where it lives: the Vercel variable (Production or Preview, type Secret), or the GitHub environment secret (`preview` or `production`).
 3. Start a new deployment, because Vercel variables apply only to new deployments. For production, use [Re-run production deploy](#re-run-production-deploy). For a preview, push a new commit to the pull request.
 4. Check that the run's smoke test passes.
 5. Revoke the old value at its provider (Google for the Gmail app password, Vercel for the token, Neon for a role password), then delete the old copy from the password manager.

@@ -1,16 +1,18 @@
 // Environment-variable documentation check. Node only, no dependency. Run from anywhere:
 //   node tools/scripts/check-env.mjs
 //
-// Scans apps/*/src, packages/*/src, packages/*/scripts and packages/*/prisma7.config.ts for
-// `process.env.NAME`, `process.env['NAME']` and `const { NAME } = process.env`, and fails when a
-// name is neither allowlisted nor documented in docs/environment.md (a table row whose first
-// cell is the name in backticks). The script never reads the environment or any .env file.
+// Scans apps/*/src, packages/*/src, packages/*/scripts, packages/*/prisma7.config.ts,
+// tools/*/src and tools/scripts/*.mjs for named reads of the process environment (the dot form,
+// the bracket form and destructuring; see envReferences below), and fails when a name is
+// neither allowlisted nor documented in docs/environment.md (a table row whose first cell is
+// the name in backticks). The script never reads the environment or any .env file. It scans
+// itself too, so its comments must not contain an example of such a read.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 const root = join(import.meta.dirname, '..', '..');
 const docFile = join(root, 'docs', 'environment.md');
-const scanRoots = ['apps', 'packages'];
+const scanRoots = ['apps', 'packages', 'tools'];
 const skippedDirs = new Set(['node_modules', '.next', 'generated', 'coverage', 'dist', '.turbo']);
 const extensions = /\.(?:ts|tsx|mts|cts|js|mjs|cjs)$/;
 // Provided by the platform or the toolchain, not by us (docs/environment.md lists them too).
@@ -22,6 +24,8 @@ const scannedPaths = [
   /^packages\/[^/]+\/src\//,
   /^packages\/[^/]+\/scripts\//,
   /^packages\/[^/]+\/prisma7\.config\.ts$/,
+  /^tools\/[^/]+\/src\//,
+  /^tools\/scripts\/[^/]+\.mjs$/,
 ];
 
 const problems = [];
@@ -74,6 +78,8 @@ function* envReferences(text) {
 
 const documented = documentedNames();
 const used = new Map();
+let referenceCount = 0;
+const filesWithReferences = new Set();
 
 for (const scanRoot of scanRoots) {
   for (const file of walk(join(root, scanRoot))) {
@@ -81,6 +87,8 @@ for (const scanRoot of scanRoots) {
     if (!scannedPaths.some((pattern) => pattern.test(rel))) continue;
     const text = readFileSync(file, 'utf8');
     for (const { name, index } of envReferences(text)) {
+      referenceCount += 1;
+      filesWithReferences.add(rel);
       if (allowlist.has(name) || documented.has(name)) continue;
       const spot = `${rel}:${lineOf(text, index)}`;
       used.set(name, [...(used.get(name) ?? []), spot]);
@@ -97,4 +105,6 @@ if (problems.length > 0) {
   for (const problem of problems) console.error(`  - ${problem}`);
   process.exit(1);
 }
-console.log(`Environment check passed (${documented.size} documented variables).`);
+console.log(
+  `check-env: ${referenceCount} variable references in ${filesWithReferences.size} files, all documented`,
+);

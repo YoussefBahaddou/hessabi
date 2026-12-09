@@ -9,7 +9,7 @@ Rules for AI coding sessions working in this repository. This file is public: it
 
 ## Read first
 
-- If the local `TASKS/` folder exists, read `TASKS/step-1/01-CONTEXT.md` first and follow its "How to work on a task" section.
+- If the local `TASKS/` folder exists, read `01-CONTEXT.md` in the highest-numbered `TASKS/step-<n>/` folder first, and follow its "How to work on a task" section.
 - Architecture decisions are in [`docs/adr/`](docs/adr/README.md). Version pins and supply-chain rules: [ADR-0003](docs/adr/0003-monorepo-and-toolchain.md).
 
 ## Private files (never in Git)
