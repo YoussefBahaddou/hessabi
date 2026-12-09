@@ -1,4 +1,10 @@
 {
   "extends": "@hessabi/config/tsconfig/library.json",
+  "compilerOptions": {
+    // Node runs this package directly (admin tool, infra), so relative imports use `.ts` paths.
+    "allowImportingTsExtensions": true,
+    // Node 26 runs .ts files by type stripping: no enum, namespace or parameter property.
+    "erasableSyntaxOnly": true
+  },
   "include": ["src", "vitest.config.ts"]
 }

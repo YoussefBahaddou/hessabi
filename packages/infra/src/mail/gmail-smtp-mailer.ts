@@ -1,7 +1,7 @@
 import type { Mailer, MailMessage, MailResult } from '@hessabi/core';
 import nodemailer from 'nodemailer';
 
-import { MailerError } from './mailer-error';
+import { MailerError } from './mailer-error.ts';
 
 /** Credentials of the dedicated Gmail account (D3) and its app password. */
 export interface GmailSmtpCredentials {
