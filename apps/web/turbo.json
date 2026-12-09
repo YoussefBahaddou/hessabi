@@ -5,6 +5,9 @@
     "build": {
       "env": ["APP_COMMIT_SHA"],
       "outputs": [".next/**", "!.next/cache/**"]
+    },
+    "test": {
+      "outputs": []
     }
   }
 }

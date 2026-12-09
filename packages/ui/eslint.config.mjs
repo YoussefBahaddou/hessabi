@@ -12,4 +12,10 @@ export default defineConfig([
       },
     },
   },
+  {
+    // packages/ui has no pages or app directory; the rule only applies to apps.
+    rules: {
+      '@next/next/no-html-link-for-pages': 'off',
+    },
+  },
 ]);

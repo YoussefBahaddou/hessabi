@@ -26,6 +26,18 @@ describe('parseServerEnv', () => {
     expect(env.VERCEL_REGION).toBe('fra1');
   });
 
+  it('keeps the optional Gmail variables when set and ignores unknown ones', () => {
+    const env = parseServerEnv({
+      DATABASE_URL: FAKE_URL,
+      GMAIL_SMTP_USER: 'sender@example.test',
+      GMAIL_SMTP_APP_PASSWORD: 'FAKE-APP-PASSWORD',
+      SOME_UNKNOWN_VARIABLE: 'true',
+    });
+    expect(env.GMAIL_SMTP_USER).toBe('sender@example.test');
+    expect(env.GMAIL_SMTP_APP_PASSWORD).toBe('FAKE-APP-PASSWORD');
+    expect(env).not.toHaveProperty('SOME_UNKNOWN_VARIABLE');
+  });
+
   it('names DATABASE_URL when it is missing', () => {
     expect(() => parseServerEnv({})).toThrowError(EnvError);
     expect(() => parseServerEnv({})).toThrowError(/missing: DATABASE_URL/);
