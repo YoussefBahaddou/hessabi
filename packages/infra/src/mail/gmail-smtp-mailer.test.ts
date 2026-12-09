@@ -4,8 +4,8 @@ import {
   GmailSmtpMailer,
   type MailTransport,
   type SmtpTransportOptions,
-} from './gmail-smtp-mailer';
-import { MailerError } from './mailer-error';
+} from './gmail-smtp-mailer.ts';
+import { MailerError } from './mailer-error.ts';
 
 // Obviously fake, and unique so that an accidental leak is easy to spot.
 const USER = 'sender@example.invalid';

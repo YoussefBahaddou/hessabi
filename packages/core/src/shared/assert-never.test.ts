@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { assertNever } from './assert-never';
+import { assertNever } from './assert-never.ts';
 
 describe('assertNever', () => {
   it('throws with the default message and the serialized value', () => {
