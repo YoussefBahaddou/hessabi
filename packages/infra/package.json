@@ -14,13 +14,13 @@
   },
   "dependencies": {
     "@hessabi/core": "workspace:*",
-    "nodemailer": "10.6.1"
+    "nodemailer": "10.6.7"
   },
   "devDependencies": {
     "@hessabi/config": "workspace:*",
-    "@types/node": "26.6.7",
+    "@types/node": "26.6.12",
     "eslint": "9.39.5",
     "typescript": "6.0.3",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   }
 }
